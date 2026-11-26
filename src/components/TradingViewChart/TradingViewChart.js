@@ -36,7 +36,7 @@ function TradingViewChart({
   overlay,
   sx,
 }) {
-  const { containerRef, chartRef } = useTradingViewChart({
+  const { containerRef, chartRef, generation } = useTradingViewChart({
     series,
     panes,
     intraday,
@@ -45,15 +45,16 @@ function TradingViewChart({
     chartOptions,
   });
 
-  // 초기 뷰 범위는 대상이 바뀔 때(fitContentKey) 한 번만 맞춘다.
+  // 초기 뷰 범위는 대상이 바뀔 때(fitContentKey) 또는 차트 재생성(generation) 시 한 번만 맞춘다.
   // 폴링 갱신 때마다 맞추면 사용자의 줌/팬 상태가 초기화된다.
   const appliedFitKeyRef = useRef(null);
+  const appliedGenRef = useRef(null);
   const barCount = series[0]?.data?.length ?? 0;
 
   useEffect(() => {
     const chart = chartRef.current;
     if (!chart || barCount === 0) return;
-    if (appliedFitKeyRef.current === fitContentKey) return;
+    if (appliedFitKeyRef.current === fitContentKey && appliedGenRef.current === generation) return;
 
     // 가격축을 드래그하면 autoScale이 꺼진 채로 남는다. 대상이 바뀌면
     // 값 범위도 달라지므로 자동 조정을 다시 켜준다.
@@ -65,19 +66,27 @@ function TradingViewChart({
       }
     });
 
-    const timeScale = chart.timeScale();
-    if (initialVisibleRange) {
-      // setData 렌더링이 끝난 뒤 적용해야 auto-scroll에 덮이지 않는다.
-      requestAnimationFrame(() => {
-        if (chartRef.current) chartRef.current.timeScale().setVisibleRange(initialVisibleRange);
-      });
-    } else if (initialVisibleBars && barCount > initialVisibleBars) {
-      timeScale.setVisibleLogicalRange({ from: barCount - initialVisibleBars, to: barCount - 1 });
-    } else {
-      timeScale.fitContent();
-    }
+    // setData 렌더링과 레이아웃(ResizeObserver)이 반영된 뒤 적용해야 auto-scroll/초기 폭에 덮이지 않는다.
+    const rafId = requestAnimationFrame(() => {
+      const currentChart = chartRef.current;
+      if (!currentChart) return;
+      const timeScale = currentChart.timeScale();
+      if (initialVisibleRange) {
+        timeScale.setVisibleRange(initialVisibleRange);
+      } else if (initialVisibleBars && barCount > initialVisibleBars) {
+        timeScale.setVisibleLogicalRange({ from: barCount - initialVisibleBars, to: barCount - 1 });
+        timeScale.scrollToRealTime();
+      } else {
+        timeScale.fitContent();
+        timeScale.scrollToRealTime();
+      }
+    });
+
     appliedFitKeyRef.current = fitContentKey;
-  }, [fitContentKey, barCount, initialVisibleBars, initialVisibleRange, chartRef]);
+    appliedGenRef.current = generation;
+
+    return () => cancelAnimationFrame(rafId);
+  }, [fitContentKey, generation, barCount, initialVisibleBars, initialVisibleRange, chartRef]);
 
   const isEmpty = !loading && barCount === 0;
 

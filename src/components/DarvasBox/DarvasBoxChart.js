@@ -93,7 +93,7 @@ function DarvasBoxChart({ code, ohlcv, channels, loading }) {
         loading={loading}
         emptyMessage="종목을 선택하세요"
         initialVisibleBars={INITIAL_VISIBLE_BARS}
-        fitContentKey={code}
+        fitContentKey={`${code ?? ""}-${ohlcv[ohlcv.length - 1]?.date ?? ""}`}
       />
     </Box>
   );

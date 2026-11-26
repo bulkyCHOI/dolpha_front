@@ -229,5 +229,5 @@ export default function useTradingViewChart({
     });
   }, [panes]);
 
-  return { containerRef, chartRef, seriesMapRef };
+  return { containerRef, chartRef, seriesMapRef, generation };
 }

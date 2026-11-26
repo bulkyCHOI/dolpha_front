@@ -432,7 +432,7 @@ function EntryDecisionChart({ date, bars, decision, exits, overnight, selectedEx
       height={height}
       intraday
       // 종목이나 날짜가 바뀔 때 화면을 09:00~현재/15:30으로 맞춘다
-      fitContentKey={`${date}-${bars[0]?.time ?? "empty"}-${bars.length}`}
+      fitContentKey={`${date}-${bars[0]?.time ?? "empty"}-${bars.length > 0 ? "loaded" : "empty"}`}
       initialVisibleRange={initialVisibleRange}
       onCrosshairMove={handleCrosshairMove}
       overlay={readoutOverlay}
