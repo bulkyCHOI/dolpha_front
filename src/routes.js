@@ -25,6 +25,7 @@ import WeeklyHigh from "pages/WeeklyHigh";
 import IssueInfo from "pages/IssueInfo";
 import TopRising from "pages/TopRising";
 import ThemeSurge from "pages/ThemeSurge";
+import DarvasBox from "pages/DarvasBox";
 import FiftyDayHigh from "pages/FiftyDayHigh";
 import Favorites from "pages/Favorites";
 import TradingConfigs from "pages/TradingConfigs";
@@ -72,6 +73,11 @@ const routes = [
             name: "급등테마주",
             route: "/theme-surge",
             component: <ThemeSurge />,
+          },
+          {
+            name: "다바스 박스",
+            route: "/darvas-box",
+            component: <DarvasBox />,
           },
           {
             name: "즐겨찾기",

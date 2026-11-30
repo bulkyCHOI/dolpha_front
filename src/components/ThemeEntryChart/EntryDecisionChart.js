@@ -57,6 +57,8 @@ function buildMarkers(bars, decision, exits, overnight) {
       shape: "circle",
       color: decision.executed
         ? CHART_COLORS.EXECUTED
+        : decision.gate_block
+        ? CHART_COLORS.BLOCKED
         : decision.passed
         ? CHART_COLORS.PASSED
         : CHART_COLORS.DECISION,

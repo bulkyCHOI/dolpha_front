@@ -129,6 +129,24 @@ const getFinalStatusColor = (status) => {
   return colors[status] || "default";
 };
 
+const STRATEGY_LABELS = {
+  mtt: "MTT",
+  weekly_high: "52주 신고가",
+  fifty_day_high: "50일 신고가",
+  daily_top50: "일일 Top50",
+  htf: "HTF",
+  theme_surge: "급등테마주",
+};
+
+const getStrategyLabel = (type, label) => {
+  if (label) {
+    if (label.includes("Minervini")) return "MTT";
+    return label;
+  }
+  if (!type) return null;
+  return STRATEGY_LABELS[type] || type;
+};
+
 // Chartbook: 헤어라인 칩 스타일 (채워진 알약 금지)
 const MONO_STACK = "'Fragment Mono', 'Monaco', monospace";
 const STATUS_TOKEN = {
@@ -838,6 +856,7 @@ export default function TradingReviews() {
                 const plColor =
                   isProfit == null ? "text.secondary" : isProfit ? COLORS.UP : COLORS.DOWN;
                 const isAtr = pos.trading_mode === "atr" || pos.trading_mode === "turtle";
+                const strategyLabel = getStrategyLabel(pos.strategy_type, pos.strategy_label);
 
                 return (
                   <Card
@@ -852,19 +871,44 @@ export default function TradingReviews() {
                     }}
                   >
                     <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
-                      {/* 종목명 + 종목코드 */}
-                      <Box display="flex" alignItems="baseline" gap={0.8} mb={0.3}>
-                        <Typography
-                          variant="body2"
-                          fontWeight="bold"
-                          color="text.primary"
-                          sx={{ lineHeight: 1.3 }}
-                        >
-                          {stockName}
-                        </Typography>
-                        <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
-                          {code}
-                        </Typography>
+                      {/* 종목명 + 종목코드 및 우측 상단 보유 전략 */}
+                      <Box
+                        display="flex"
+                        alignItems="flex-start"
+                        justifyContent="space-between"
+                        gap={0.8}
+                        mb={0.5}
+                      >
+                        <Box minWidth={0} sx={{ flex: 1 }}>
+                          <Box display="flex" alignItems="baseline" gap={0.8} flexWrap="wrap">
+                            <Typography
+                              variant="body2"
+                              fontWeight="bold"
+                              color="text.primary"
+                              sx={{ lineHeight: 1.3 }}
+                            >
+                              {stockName}
+                            </Typography>
+                            <Typography variant="caption" color="text.secondary" sx={{ flexShrink: 0 }}>
+                              {code}
+                            </Typography>
+                          </Box>
+                        </Box>
+                        {strategyLabel && (
+                          <Chip
+                            label={strategyLabel}
+                            size="small"
+                            variant="outlined"
+                            sx={{
+                              height: 19,
+                              fontSize: "0.65rem",
+                              fontWeight: 600,
+                              flexShrink: 0,
+                              px: 0.5,
+                              ...hairlineChipSx(COLORS.CHARTBOOK.BAND_MID),
+                            }}
+                          />
+                        )}
                       </Box>
 
                       {/* 현재가 + 손익 */}

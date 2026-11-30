@@ -18,6 +18,7 @@ import {
   won,
 } from "./constants";
 import { COLORS, alpha } from "constants/styles";
+import { GateBlockNotice } from "components/ThemeSurgeGate";
 
 const MONO_STACK = "'Fragment Mono', 'Monaco', monospace";
 
@@ -422,10 +423,17 @@ function DecisionSummary({ decision, params }) {
             }}
           />
         )}
-        <Typography variant="caption" sx={{ fontSize: 11.5, color: COLORS.CHARTBOOK.INK, fontFamily: "'Archivo', 'Helvetica', 'Arial', sans-serif" }}>
-          {decision.reason}
-        </Typography>
+        {!decision.gate_block && (
+          <Typography variant="caption" sx={{ fontSize: 11.5, color: COLORS.CHARTBOOK.INK, fontFamily: "'Archivo', 'Helvetica', 'Arial', sans-serif" }}>
+            {decision.reason}
+          </Typography>
+        )}
       </Box>
+      {decision.gate_block && (
+        <Box sx={{ mb: 1 }}>
+          <GateBlockNotice gateBlock={decision.gate_block} />
+        </Box>
+      )}
 
       <Grid container spacing={1}>
         <Grid item xs={12} sm={4}>

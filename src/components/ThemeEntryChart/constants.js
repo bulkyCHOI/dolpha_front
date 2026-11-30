@@ -1,6 +1,7 @@
 /** 진입 판정 차트 공용 상수 — 색/라벨을 한 곳에서 관리한다. */
 
 import { COLORS, alpha, resolveColor } from "constants/styles";
+import { gateBlockMeta } from "constants/themeSurgeGate";
 
 /**
  * 캔버스용 색 묶음. CSS 변수는 앱 마운트 후에야 존재하므로
@@ -26,6 +27,7 @@ export const CHART_COLORS = canvasColors({
   DECISION: COLORS.TEXT_MUTED,
   PASSED: COLORS.WARNING,
   EXECUTED: COLORS.SUCCESS,
+  BLOCKED: COLORS.ERROR,
   EXIT: COLORS.INFO_DARK,
   OVERNIGHT: COLORS.WARNING,
   STOP: COLORS.DOWN,
@@ -84,6 +86,9 @@ export const LEGEND_ITEMS = [
 export const decisionStatus = (decision) => {
   if (!decision) return { label: "—", color: COLORS.CHARTBOOK.INK, bg: "transparent", border: `1px solid ${COLORS.CHARTBOOK.GRID}` };
   if (decision.executed) return { label: "진입", color: COLORS.SUCCESS, bg: "transparent", border: `1px solid ${COLORS.SUCCESS}` };
+  // 눌림목·돌파는 갖췄지만 리스크 게이트/품질 필터에 막혀 사지 않은 판정
+  const gate = gateBlockMeta(decision.gate_block);
+  if (gate) return { label: `차단·${gate.label}`, color: gate.color, bg: "transparent", border: `1px solid ${gate.color}` };
   if (decision.passed)
     return { label: "충족", color: COLORS.WARNING, bg: "transparent", border: `1px solid ${COLORS.WARNING}` };
   return { label: "대기", color: COLORS.CHARTBOOK.INK, bg: "transparent", border: `1px solid ${COLORS.CHARTBOOK.GRID}` };

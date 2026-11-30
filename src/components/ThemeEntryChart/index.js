@@ -32,6 +32,7 @@ function groupByStock(signals, exitSignals) {
       total: 0,
       passed: 0,
       executed: 0,
+      blocked: 0,
       best: 0,
       overnight: false,
     };
@@ -53,6 +54,7 @@ function groupByStock(signals, exitSignals) {
       total: previous.total + 1,
       passed: previous.passed + Number(Boolean(signal.passed)),
       executed: previous.executed + Number(Boolean(signal.executed)),
+      blocked: previous.blocked + Number(Boolean(signal.gate_block)),
       best: Math.max(previous.best, met),
     });
   });
@@ -67,24 +69,29 @@ function groupByStock(signals, exitSignals) {
     });
   });
 
-  // 이월 > 실제 진입 → 조건 충족 → 근접한 순. 볼 이유가 큰 종목이 앞에 온다
+  // 이월 > 실제 진입 → 조건 충족 → 게이트 차단 → 근접한 순. 볼 이유가 큰 종목이 앞에 온다
   return [...grouped.values()].sort(
     (a, b) =>
       Number(b.overnight) - Number(a.overnight) ||
       b.executed - a.executed ||
       b.passed - a.passed ||
+      b.blocked - a.blocked ||
       b.best - a.best ||
       b.total - a.total
   );
 }
 
-/** 처음 보여줄 판정 — 실제 진입 > 조건 충족 > 가장 근접했던 판정 순. */
+/** 처음 보여줄 판정 — 실제 진입 > 조건 충족 > 게이트 차단 > 가장 근접했던 판정 순. */
 function defaultDecision(decisions) {
   const executed = [...decisions].reverse().find((d) => d.executed);
   if (executed) return executed;
 
   const passed = [...decisions].reverse().find((d) => d.passed);
   if (passed) return passed;
+
+  // 조건은 갖췄는데 리스크 게이트·품질 필터에 막힌 판정 — "왜 안 샀나"의 답
+  const blocked = [...decisions].reverse().find((d) => d.gate_block);
+  if (blocked) return blocked;
 
   return decisions.reduce(
     (best, current) => (current.conditions_met >= best.conditions_met ? current : best),
@@ -104,6 +111,11 @@ function StockTabLabel({ stock }) {
     ? { label: `진입 ${stock.executed}`, ...decisionStatus({ executed: true }) }
     : stock.passed
     ? { label: `충족 ${stock.passed}`, ...decisionStatus({ passed: true }) }
+    : stock.blocked
+    ? {
+        ...decisionStatus({ gate_block: { kind: "circuit_breaker" } }),
+        label: `차단 ${stock.blocked}`,
+      }
     : { label: `${stock.best}/3`, ...decisionStatus(null) };
 
   return (

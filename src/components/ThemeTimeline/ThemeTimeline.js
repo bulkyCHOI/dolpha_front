@@ -50,6 +50,13 @@ const EXIT_META = {
 };
 const exitMeta = (decision) => EXIT_META[decision] || EXIT_META.hold;
 
+/** 진입 판정 1건의 툴팁 라벨 — 조건을 갖췄지만 게이트에 막힌 판정은 차단 사유로 구분한다. */
+const signalLabel = (s) => {
+  if (s.executed) return "진입";
+  if (s.gate_block) return `차단·${s.gate_block.label}`;
+  return s.passed ? "조건충족" : "판정";
+};
+
 const CONDITION_LABELS = {
   foreign: "외국인",
   institution: "기관",
@@ -124,7 +131,7 @@ function CellTooltip({ themeName, slot, cell, signals, exits }) {
         >
           {signals.map((s, i) => (
             <Box key={i}>
-              [{s.executed ? "진입" : s.passed ? "조건충족" : "판정"}] {s.stock_name} — {s.reason}
+              [{signalLabel(s)}] {s.stock_name} — {s.gate_block ? s.gate_block.detail : s.reason}
             </Box>
           ))}
         </Box>
@@ -359,6 +366,8 @@ function ThemeRow({ theme, slots, baseMinute, signalIndex, exitIndex, nowMinute 
                       borderRadius: "50%",
                       bgcolor: signals.some((s) => s.executed)
                         ? COLORS.SUCCESS
+                        : signals.some((s) => s.gate_block)
+                        ? COLORS.ERROR
                         : COLORS.CHARTBOOK.INK,
                       border: `1px solid ${COLORS.CHARTBOOK.GROUND}`,
                     }}
@@ -495,6 +504,17 @@ export function TimelineLegend() {
         >
           실제 진입
         </Typography>
+        <Box sx={{ width: 7, height: 7, borderRadius: "50%", bgcolor: COLORS.ERROR, ml: 0.5 }} />
+        <Typography
+          variant="caption"
+          sx={{
+            fontSize: 11,
+            color: COLORS.CHARTBOOK.INK,
+            fontFamily: "'Archivo', 'Helvetica', 'Arial', sans-serif",
+          }}
+        >
+          게이트 차단
+        </Typography>
       </Box>
       <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
         <Box sx={{ width: 8, height: 8, transform: "rotate(45deg)", bgcolor: COLORS.WARNING }} />
@@ -542,7 +562,7 @@ export function TimelineLegend() {
 /**
  * 09:00~15:30 급등 테마 타임라인.
  * 행 = 테마, 열 = 5분 슬롯. 셀 색 = 등락률, 아래 호박색 밴드 = 급등 판정 구간,
- * 점 = 주도주 진입 조건 판정(진회색) / 실제 진입(초록).
+ * 점 = 주도주 진입 조건 판정(진회색) / 실제 진입(초록) / 리스크 게이트·품질 필터 차단(빨강).
  *
  * 셀 폭은 컨테이너를 균등 분할해 하루치가 가로 스크롤 없이 한눈에 들어오며,
  * 좁은 화면에서만 최소 폭을 유지한 채 스크롤된다.

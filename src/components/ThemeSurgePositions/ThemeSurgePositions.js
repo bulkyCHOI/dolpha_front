@@ -12,6 +12,8 @@ import { Link as RouterLink } from "react-router-dom";
 
 import Typography from "@mui/material/Typography";
 import { COLORS, alpha } from "constants/styles";
+import { gateBlockMeta } from "constants/themeSurgeGate";
+import { EntryGateBanner, GateBlockNotice } from "components/ThemeSurgeGate";
 
 const MONO_STACK = "'Fragment Mono', 'Monaco', monospace";
 const RISE = COLORS.UP;
@@ -298,12 +300,14 @@ PositionCard.propTypes = { position: PropTypes.object.isRequired };
 
 /** 대기 후보 카드 — "왜 아직 안 샀는가"가 주인공 */
 function WatchingCard({ item: w }) {
+  const gate = gateBlockMeta(w.gate_block);
+  const topColor = gate ? gate.color : w.conditions_met >= 2 ? COLORS.WARNING : COLORS.CHARTBOOK.GRID;
   return (
     <Card
       sx={{
         ...cardSx,
         borderLeft: "none",
-        borderTop: `2px solid ${w.conditions_met >= 2 ? COLORS.WARNING : COLORS.CHARTBOOK.GRID}`,
+        borderTop: `2px solid ${topColor}`,
       }}
     >
       <Box
@@ -345,12 +349,16 @@ function WatchingCard({ item: w }) {
         />
       </Box>
 
-      <Typography
-        variant="caption"
-        sx={{ display: "block", mt: 1, color: COLORS.CHARTBOOK.INK, fontSize: 11, lineHeight: 1.5 }}
-      >
-        {w.last_reason}
-      </Typography>
+      {gate ? (
+        <GateBlockNotice gateBlock={w.gate_block} compact />
+      ) : (
+        <Typography
+          variant="caption"
+          sx={{ display: "block", mt: 1, color: COLORS.CHARTBOOK.INK, fontSize: 11, lineHeight: 1.5 }}
+        >
+          {w.last_reason}
+        </Typography>
+      )}
     </Card>
   );
 }
@@ -407,6 +415,7 @@ function ThemeSurgePositions({ positions, watching, summary, loading, error, isA
 
   return (
     <Box sx={{ mb: 2 }}>
+      <EntryGateBanner gate={summary.entry_gate} />
       {positions.length > 0 && (
         <>
           <Box sx={{ display: "flex", alignItems: "baseline", gap: 1, mb: 1 }}>
