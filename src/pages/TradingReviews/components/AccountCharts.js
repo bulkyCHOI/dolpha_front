@@ -186,7 +186,7 @@ function AccountCharts({ accountSnapshots, dailyPnl, loading }) {
               series={equitySeries}
               panes={[{ stretch: 1 }]}
               height={CHART_HEIGHT}
-              fitContentKey={`equity-${accountSnapshots.length}`}
+              fitContentKey={`equity-${accountSnapshots.length}-${accountSnapshots[accountSnapshots.length - 1]?.date ?? ""}`}
               chartOptions={{ leftPriceScale: { visible: true, borderColor: COLORS.CHARTBOOK.GRID } }}
             />
           </Grid>
@@ -207,7 +207,7 @@ function AccountCharts({ accountSnapshots, dailyPnl, loading }) {
               series={pnlSeries}
               panes={[{ stretch: 1 }]}
               height={CHART_HEIGHT}
-              fitContentKey={`pnl-${accountSnapshots.length}`}
+              fitContentKey={`pnl-${accountSnapshots.length}-${accountSnapshots[accountSnapshots.length - 1]?.date ?? ""}`}
             />
           </Grid>
         </Grid>
