@@ -51,10 +51,15 @@ function TradingViewChart({
   const appliedGenRef = useRef(null);
   const barCount = series[0]?.data?.length ?? 0;
 
+  const rangeFrom = initialVisibleRange?.from;
+  const rangeTo = initialVisibleRange?.to;
+
   useEffect(() => {
     const chart = chartRef.current;
-    if (!chart || barCount === 0) return;
-    if (appliedFitKeyRef.current === fitContentKey && appliedGenRef.current === generation) return;
+    if (!chart || barCount === 0) return undefined;
+    if (appliedFitKeyRef.current === fitContentKey && appliedGenRef.current === generation) {
+      return undefined;
+    }
 
     // 가격축을 드래그하면 autoScale이 꺼진 채로 남는다. 대상이 바뀌면
     // 값 범위도 달라지므로 자동 조정을 다시 켜준다.
@@ -71,8 +76,8 @@ function TradingViewChart({
       const currentChart = chartRef.current;
       if (!currentChart) return;
       const timeScale = currentChart.timeScale();
-      if (initialVisibleRange) {
-        timeScale.setVisibleRange(initialVisibleRange);
+      if (rangeFrom != null && rangeTo != null) {
+        timeScale.setVisibleRange({ from: rangeFrom, to: rangeTo });
       } else if (initialVisibleBars && barCount > initialVisibleBars) {
         timeScale.setVisibleLogicalRange({ from: barCount - initialVisibleBars, to: barCount - 1 });
         timeScale.scrollToRealTime();
@@ -80,13 +85,12 @@ function TradingViewChart({
         timeScale.fitContent();
         timeScale.scrollToRealTime();
       }
+      appliedFitKeyRef.current = fitContentKey;
+      appliedGenRef.current = generation;
     });
 
-    appliedFitKeyRef.current = fitContentKey;
-    appliedGenRef.current = generation;
-
     return () => cancelAnimationFrame(rafId);
-  }, [fitContentKey, generation, barCount, initialVisibleBars, initialVisibleRange, chartRef]);
+  }, [fitContentKey, generation, barCount, initialVisibleBars, rangeFrom, rangeTo, chartRef]);
 
   const isEmpty = !loading && barCount === 0;
 
