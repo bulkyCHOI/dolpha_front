@@ -269,7 +269,7 @@ function ThemeEntryChart({ date, signals, exitSignals, authFetch, isAuthenticate
 
       {loading ? (
         <Skeleton variant="rounded" height={CHART_HEIGHT} sx={{ backgroundColor: COLORS.CHARTBOOK.GRID }} />
-      ) : chart.bars.length === 0 ? (
+      ) : chart.bars.length === 0 && error ? null : chart.bars.length === 0 ? (
         <Box sx={{ py: 5, textAlign: "center" }}>
           <Typography variant="body2" sx={{ color: COLORS.CHARTBOOK.INK, fontSize: 13 }}>
             {chart.stock_name || selectedCode}의 1분봉이 저장되어 있지 않아 차트를 그릴 수 없습니다.
